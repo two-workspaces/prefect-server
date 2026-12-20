@@ -1,0 +1,7 @@
+{
+  "name": "Prefect",
+  "short_name": "Prefect Workflows",
+  "description": "Python workflow orchestration: server, UI and a worker, with Postgres",
+  "category": "Automation",
+  "image": "https://raw.githubusercontent.com/two-workspaces/prefect-server/main/icon.svg"
+}

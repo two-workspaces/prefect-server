@@ -1,0 +1,187 @@
+{
+  "buckets": {},
+  "services": {
+    "b38a2c13-43a9-40ea-89e0-70523e984677": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/prefect-server/main/icon.svg",
+      "name": "Prefect",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/prefect-server",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/api/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumeMounts": {},
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:4200": {
+            "port": 4200
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "4200",
+          "description": "Port the server listens on; leave it at 4200.",
+          "isOptional": false
+        },
+        "PREFECT_ROLE": {
+          "defaultValue": "server",
+          "description": "Runs the Prefect server (API and UI) in this service; leave as is.",
+          "isOptional": false
+        },
+        "PREFECT_SERVER_API_AUTH_STRING": {
+          "defaultValue": "admin:${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Your login: paste the whole value, admin:password, into the UI's login box. Also the CLI's PREFECT_API_AUTH_STRING.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Connection to the bundled Postgres; leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Time for the first boot to create the tables.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Time for open requests to finish before a redeploy stops the server.",
+          "isOptional": false
+        }
+      }
+    },
+    "d0d8f54e-3a3e-4b5a-b2d8-9bdec897e5a6": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/prefect-server/main/icon.svg",
+      "name": "Prefect Worker",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/prefect-server",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumeMounts": {},
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port of the worker's health check; leave it at 8080.",
+          "isOptional": false
+        },
+        "PREFECT_ROLE": {
+          "defaultValue": "worker",
+          "description": "Runs a process worker in this service; leave as is.",
+          "isOptional": false
+        },
+        "PREFECT_API_URL": {
+          "defaultValue": "http://${{Prefect.RAILWAY_PRIVATE_DOMAIN}}:${{Prefect.PORT}}/api",
+          "description": "The server's API on the private network; leave as is.",
+          "isOptional": false
+        },
+        "PREFECT_API_AUTH_STRING": {
+          "defaultValue": "${{Prefect.PREFECT_SERVER_API_AUTH_STRING}}",
+          "description": "The server's login; leave as is.",
+          "isOptional": false
+        },
+        "PREFECT_UI_URL": {
+          "defaultValue": "https://${{Prefect.RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address of the UI, used in links in the run logs.",
+          "isOptional": false
+        },
+        "PREFECT_WORK_POOL": {
+          "defaultValue": "railway",
+          "description": "Work pool this worker takes runs from. Deploy your flows to it.",
+          "isOptional": false
+        },
+        "EXTRA_PIP_PACKAGES": {
+          "defaultValue": "",
+          "description": "Python packages your flows import, separated by spaces, e.g. pandas requests. Installed at every start.",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Time to wait for the server on the first deploy.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Time before a redeploy stops runs in progress.",
+          "isOptional": false
+        }
+      }
+    },
+    "3c2d3608-e201-4fff-bca8-0f6909c6e66b": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "source": {
+        "image": "postgres:18.7-alpine"
+      },
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB -c max_wal_size=256MB'"
+      },
+      "volumeMounts": {
+        "fbd559a7-30df-4be8-ae14-7979dff41980": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "Database user; leave as is.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password. Set when the volume is empty; changing it here later doesn't change the database.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "prefect",
+          "description": "Database name; leave as is.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory on the volume; leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection URL on the private network; leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}
