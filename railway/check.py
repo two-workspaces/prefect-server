@@ -95,7 +95,7 @@ def api():
     token = base64.b64encode(os.environ["PREFECT_API_AUTH_STRING"].encode()).decode()
     req = urllib.request.Request(f"{base}/admin/version", headers={"Authorization": f"Basic {token}"})
     try:
-        urllib.request.urlopen(req, timeout=10).read()
+        body = urllib.request.urlopen(req, timeout=10).read()
     except urllib.error.HTTPError as e:
         if e.code == 401:
             fail("The Prefect server refused the worker's password",
@@ -107,6 +107,9 @@ def api():
              f"No answer from {base} yet ({type(e).__name__}: {str(e)[:200]}). This is normal while "
              "the server starts. If it lasts, check that the Prefect service is running and that "
              "PREFECT_API_URL is `http://${{Prefect.RAILWAY_PRIVATE_DOMAIN}}:${{Prefect.PORT}}/api`.", 11)
+    if not body.startswith(b'"'):  # the server's notice page also answers 200, with an object
+        fail("The Prefect server isn't running",
+             f"{base} shows the server's notice page; its domain says what to fix.", 11)
 
 
 if __name__ == "__main__":
