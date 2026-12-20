@@ -58,9 +58,9 @@ flow.from_source(
 - **A clear page instead of a crash loop:** if a variable is malformed, the password is weak, Postgres can't be reached or the service has too little memory, the domain shows a page that says what to fix.
 - **Custom domain:** add it to the Prefect service; the UI works on any address. Change the worker's `PREFECT_UI_URL` to match so links in its logs point there.
 - **Email and Slack alerts:** Automations send through blocks (Slack webhook, Microsoft Teams, SendGrid and others) over HTTPS, which works on every plan. Railway opens outbound SMTP on the Pro plan and above only.
-- **Memory:** at rest the server uses about 0.2 GB, the worker about 0.1 GB plus its runs, Postgres under 0.1 GB.
+- **Memory:** the server uses about 0.35 GB, also under steady API traffic; the worker about 0.2 GB with one run going and about 0.4 GB with three; Postgres about 0.1 GB. Each service fits in 0.5 GB, so the template runs on every plan. Below 0.4 GB the server shows a page asking for more memory instead of starting.
 - **No analytics:** the template turns off Prefect's anonymous usage reporting and the UI's Prefect Cloud promotions.
-- **Upgrades:** the template pins a Prefect release. New releases are tested and pushed to the template's repository, and Railway offers them to your deploys as an update; the server migrates the database on its next boot. Keep the CLI on your computer at the same version or newer.
+- **Upgrades:** the template pins a Prefect release. New releases are tested and pushed to the template's repository, and Railway offers them to your deploys as an update; the server migrates the database on its next boot. Keep the Prefect version on your computer the same as the server's.
 
 ## Why Deploy Prefect on Railway?
 

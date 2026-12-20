@@ -143,7 +143,7 @@ Correct or remove EXTRA_PIP_PACKAGES and redeploy."
   stop_notice
 
   # Each flow run is a Python process of its own (~100-150 MB plus what the flow loads), so the
-  # number running at once follows the memory: 1 at 0.5 GB, 4 at 1 GB, 10 at most.
+  # number running at once follows the memory: 1 at 0.5 GB, 3 at 1 GB, 10 at most.
   limit="${WORKER_CONCURRENCY_LIMIT:-}"
   if [ -z "$limit" ]; then
     if [ "$mb" -gt 0 ]; then limit=$(( (mb - 250) / 180 )); else limit=10; fi
