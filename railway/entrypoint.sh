@@ -119,8 +119,9 @@ worker)
     hold "$(head -n 1 <<<"$out")" "$(tail -n +2 <<<"$out")"
   fi
   export PORT="${PORT:-8080}"
-  # The worker's /health is only for Railway's healthcheck, which comes over IPv4.
-  export PREFECT_WORKER_WEBSERVER_HOST="0.0.0.0" PREFECT_WORKER_WEBSERVER_PORT="$PORT"
+  # The worker's /health is only for Railway's healthcheck. An empty host listens on IPv4 and
+  # IPv6 both (Railway's healthcheck came over the private IPv6 network in the 12-20 tests).
+  export PREFECT_WORKER_WEBSERVER_HOST="" PREFECT_WORKER_WEBSERVER_PORT="$PORT"
 
   # Packages your flows import, installed at every start (upstream's EXTRA_PIP_PACKAGES).
   if [ -n "${EXTRA_PIP_PACKAGES:-}" ]; then

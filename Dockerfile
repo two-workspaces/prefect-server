@@ -7,5 +7,7 @@ COPY railway/ /opt/railway/
 RUN chmod 0755 /opt/railway/entrypoint.sh && \
     python3 -m py_compile /opt/railway/check.py /opt/railway/seed.py /opt/railway/notice.py
 
-ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/opt/railway/entrypoint.sh"]
+# -s: on Railway the start command is not PID 1, so tini registers as a subreaper to reap
+# the processes flow runs leave behind.
+ENTRYPOINT ["/usr/bin/tini", "-s", "-g", "--", "/opt/railway/entrypoint.sh"]
 CMD []
