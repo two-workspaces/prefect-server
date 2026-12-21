@@ -4,5 +4,6 @@
   "description": "Python workflow orchestration: server, UI and a worker, with Postgres",
   "category": "Automation",
   "image": "https://raw.githubusercontent.com/two-workspaces/prefect-server/main/icon.svg",
-  "id": "2f91a1b9-3c76-4d81-a572-9145ac18e222"
+  "id": "2f91a1b9-3c76-4d81-a572-9145ac18e222",
+  "published": true
 }
